@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ปฏิทินกิจกรรมโรงเรียนวิเชียรชม</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            thai: ['Noto Sans Thai', 'sans-serif'],
+            display: ['Outfit', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Noto Sans Thai', 'Outfit', sans-serif; }
+    .fade-in { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-up { animation: slideUp 0.4s ease; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .dept-บริหารงานบุคคล { --dept: #3b82f6; }
+    .dept-บริหารงานทั่วไป { --dept: #10b981; }
+    .dept-บริหารงานวิชาการ { --dept: #f59e0b; }
+    .dept-บริหารงานงบประมาณ { --dept: #ef4444; }
+    .dept-สำนักงานผู้อำนวยการ { --dept: #8b5cf6; }
+    .calendar-day:hover { transform: scale(1.02); }
+    .calendar-day { transition: all 0.15s ease; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto" style="background: #ffffff;">
+   <header class="sticky top-0 z-40" style="background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%); border-bottom: 1px solid #e2e8f0;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+     <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-3">
+       <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-xl sm:text-2xl" style="background: linear-gradient(135deg, #3b82f6, #8b5cf6);">
+        🏫
+       </div>
+       <div>
+        <h1 id="headerTitle" class="text-sm sm:text-lg font-bold text-gray-900 leading-tight">ปฏิทินกิจกรรม และภารกิจงาน</h1>
+        <p id="headerSchool" class="text-xs sm:text-sm font-medium" style="color: #64748b;">โรงเรียนวิเชียรชม</p>
+       </div>
+      </div>
+      <button onclick="openForm()" class="flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold transition-all hover:scale-105 active:scale-95" style="background: linear-gradient(135deg, #3b82f6, #6366f1);"> 
+        <i data-lucide="plus" style="width:16px;height:16px;"></i> <span class="hidden sm:inline">เพิ่มกิจกรรม</span> <span class="sm:hidden">เพิ่ม</span> 
+      </button>
+     </div>
+     <div class="flex items-center justify-between pt-2 border-t border-gray-200">
+      <div class="text-xs sm:text-sm font-semibold" style="color: #64748b;">
+       📅 <span id="currentMonth" class="text-gray-900 font-bold"></span>
+      </div>
+      <div class="text-xs sm:text-sm font-semibold flex items-center gap-1.5" style="color: #64748b;">
+       🕐 <span id="currentTime" class="text-gray-900 font-bold"></span>
+      </div>
+     </div>
+    </div>
+   </header>
+   
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
+     <div class="rounded-xl p-3 text-center shadow-sm" style="background: #ffffff; border: 1px solid #e2e8f0;">
+      <div class="text-xs font-medium mb-1" style="color: #3b82f6;">บริหารงานบุคคล</div>
+      <div id="stat-0" class="text-lg font-bold text-gray-900">0</div>
+     </div>
+     <div class="rounded-xl p-3 text-center shadow-sm" style="background: #ffffff; border: 1px solid #e2e8f0;">
+      <div class="text-xs font-medium mb-1" style="color: #10b981;">บริหารงานทั่วไป</div>
+      <div id="stat-1" class="text-lg font-bold text-gray-900">0</div>
+     </div>
+     <div class="rounded-xl p-3 text-center shadow-sm" style="background: #ffffff; border: 1px solid #e2e8f0;">
+      <div class="text-xs font-medium mb-1" style="color: #f59e0b;">บริหารงานวิชาการ</div>
+      <div id="stat-2" class="text-lg font-bold text-gray-900">0</div>
+     </div>
+     <div class="rounded-xl p-3 text-center shadow-sm" style="background: #ffffff; border: 1px solid #e2e8f0;">
+      <div class="text-xs font-medium mb-1" style="color: #ef4444;">บริหารงานงบประมาณ</div>
+      <div id="stat-3" class="text-lg font-bold text-gray-900">0</div>
+     </div>
+     <div class="col-span-2 sm:col-span-1 rounded-xl p-3 text-center shadow-sm" style="background: #ffffff; border: 1px solid #e2e8f0;">
+      <div class="text-xs font-medium mb-1" style="color: #8b5cf6;">สำนักงาน ผอ.</div>
+      <div id="stat-4" class="text-lg font-bold text-gray-900">0</div>
+     </div>
+    </div>
+   </div>
+   
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3">
+    <div class="flex items-center justify-between">
+     <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-gray-100 transition-colors"> <i data-lucide="chevron-left" style="width:20px;height:20px;color:#64748b;"></i> </button>
+     <div class="text-center">
+      <h2 id="monthLabel" class="text-xl sm:text-2xl font-bold text-gray-900">กำลังโหลด...</h2>
+      <button onclick="goToToday()" class="text-xs px-3 py-1 rounded-full mt-1 font-medium transition-colors hover:bg-blue-100" style="color: #3b82f6;">วันนี้</button>
+     </div>
+     <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-gray-100 transition-colors"> <i data-lucide="chevron-right" style="width:20px;height:20px;color:#64748b;"></i> </button>
+    </div>
+   </div>
+   
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-6">
+    <div class="rounded-2xl overflow-hidden shadow-sm" style="background: #ffffff; border: 1px solid #e2e8f0;">
+     <div class="grid grid-cols-7 text-center text-xs font-semibold py-3" style="background: #f1f5f9; color: #64748b;">
+      <div class="text-red-400">อา</div>
+      <div>จ</div>
+      <div>อ</div>
+      <div>พ</div>
+      <div>พฤ</div>
+      <div>ศ</div>
+      <div class="text-blue-400">ส</div>
+     </div>
+     <div id="calendarGrid" class="grid grid-cols-7"></div>
+    </div>
+   </div>
+   
+   <div id="dayModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeDayModal()"></div>
+    <div class="absolute inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 top-[10%] sm:w-full sm:max-w-lg max-h-[80%] overflow-auto rounded-2xl slide-up shadow-xl" style="background: #ffffff; border: 1px solid #e2e8f0;">
+     <div class="sticky top-0 p-4 sm:p-5 flex items-center justify-between" style="background: #ffffff; border-bottom: 1px solid #e2e8f0;">
+      <h3 id="dayModalTitle" class="text-lg font-bold text-gray-900"></h3><button onclick="closeDayModal()" class="p-1 rounded-lg hover:bg-gray-100 transition-colors"> <i data-lucide="x" style="width:20px;height:20px;color:#64748b;"></i> </button>
+     </div>
+     <div id="dayModalContent" class="p-4 sm:p-5 space-y-3"></div>
+    </div>
+   </div>
+   
+   <div id="formModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeForm()"></div>
+    <div class="absolute inset-x-2 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 top-[3%] sm:top-[5%] sm:w-full sm:max-w-lg max-h-[94%] sm:max-h-[90%] overflow-auto rounded-2xl slide-up shadow-xl" style="background: #ffffff; border: 1px solid #e2e8f0;">
+     <div class="sticky top-0 z-10 p-4 sm:p-5 flex items-center justify-between" style="background: #ffffff; border-bottom: 1px solid #e2e8f0;">
+      <h3 id="formTitle" class="text-lg font-bold text-gray-900">เพิ่มกิจกรรมใหม่</h3><button onclick="closeForm()" class="p-1 rounded-lg hover:bg-gray-100 transition-colors"> <i data-lucide="x" style="width:20px;height:20px;color:#64748b;"></i> </button>
+     </div>
+     <form id="eventForm" class="p-4 sm:p-5 space-y-4" onsubmit="return false;">
+      <input type="hidden" id="editId" value="">
+      <div>
+       <label for="eventDate" class="block text-sm font-medium mb-1.5" style="color: #1f2937;">วัน/เดือน/ปี <span class="text-red-400">*</span></label> 
+       <input type="date" id="eventDate" required class="w-full px-3 py-2.5 rounded-xl text-sm text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all" style="background: #f9fafb; border: 1px solid #e5e7eb;">
+      </div>
+      <div>
+       <label for="eventTime" class="block text-sm font-medium mb-1.5" style="color: #1f2937;">เวลา (เช่น 08.00) <span class="text-red-400">*</span></label> 
+       <input type="text" id="eventTime" required placeholder="08.00" pattern="^([0-1]?[0-9]|2[0-3])\.[0-5][0-9]$" title="กรุณากรอกเวลาโดยใช้จุด . แทน : เช่น 08.00 หรือ 16.30" class="w-full px-3 py-2.5 rounded-xl text-sm text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all" style="background: #f9fafb; border: 1px solid #e5e7eb;">
+      </div>
+      <div>
+       <label for="eventTitle" class="block text-sm font-medium mb-1.5" style="color: #1f2937;">รายละเอียดภารกิจงาน <span class="text-red-400">*</span></label> 
+       <textarea id="eventTitle" required rows="2" placeholder="รายละเอียดกิจกรรมหรือภารกิจ..." class="w-full px-3 py-2.5 rounded-xl text-sm text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all resize-none" style="background: #f9fafb; border: 1px solid #e5e7eb;"></textarea>
+      </div>
+      <div>
+       <label for="eventLocation" class="block text-sm font-medium mb-1.5" style="color: #1f2937;">สถานที่ <span class="text-red-400">*</span></label> 
+       <input type="text" id="eventLocation" required placeholder="เช่น ห้องประชุม, อาคาร 1..." class="w-full px-3 py-2.5 rounded-xl text-sm text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all" style="background: #f9fafb; border: 1px solid #e5e7eb;">
+      </div>
+      <div>
+       <label for="eventDept" class="block text-sm font-medium mb-1.5" style="color: #1f2937;">ฝ่ายงาน <span class="text-red-400">*</span></label> 
+       <select id="eventDept" required class="w-full px-3 py-2.5 rounded-xl text-sm text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all" style="background: #f9fafb; border: 1px solid #e5e7eb;"> <option value="">เลือกฝ่ายงาน</option> <option value="บริหารงานบุคคล">บริหารงานบุคคล</option> <option value="บริหารงานทั่วไป">บริหารงานทั่วไป</option> <option value="บริหารงานวิชาการ">บริหารงานวิชาการ</option> <option value="บริหารงานงบประมาณ">บริหารงานงบประมาณ</option> <option value="สำนักงานผู้อำนวยการ">สำนักงานผู้อำนวยการ</option> </select>
+      </div>
+      <div>
+       <label for="eventPerson" class="block text-sm font-medium mb-1.5" style="color: #1f2937;">ผู้รับผิดชอบ/ผู้เกี่ยวข้อง <span class="text-red-400">*</span></label> 
+       <input type="text" id="eventPerson" required placeholder="ชื่อผู้รับผิดชอบ..." class="w-full px-3 py-2.5 rounded-xl text-sm text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all" style="background: #f9fafb; border: 1px solid #e5e7eb;">
+      </div>
+      <div>
+       <label for="eventDoc" class="block text-sm font-medium mb-1.5" style="color: #1f2937;">ไฟล์เอกสาร/คำสั่ง (ลิงก์)</label> 
+       <input type="url" id="eventDoc" placeholder="https://drive.google.com/..." class="w-full px-3 py-2.5 rounded-xl text-sm text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all" style="background: #f9fafb; border: 1px solid #e5e7eb;">
+      </div>
+      <div>
+       <label for="eventNotes" class="block text-sm font-medium mb-1.5" style="color: #1f2937;">หมายเหตุ</label> 
+       <textarea id="eventNotes" rows="2" placeholder="หมายเหตุเพิ่มเติม (ไม่บังคับ)..." class="w-full px-3 py-2.5 rounded-xl text-sm text-gray-900 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all resize-none" style="background: #f9fafb; border: 1px solid #e5e7eb;"></textarea>
+      </div>
+      <div class="flex gap-3 pt-2">
+       <button type="button" onclick="closeForm()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all" style="background: #e5e7eb; color: #374151;">ยกเลิก</button> 
+       <button type="submit" id="submitBtn" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:scale-[1.02] active:scale-95" style="background: linear-gradient(135deg, #3b82f6, #6366f1);"> <span id="submitText">บันทึก</span> </button>
+      </div>
+      <div id="formMsg" class="hidden text-center text-sm font-medium py-2 rounded-xl"></div>
+     </form>
+    </div>
+   </div>
+   
+   <div id="deleteConfirm" class="fixed inset-0 z-[60] hidden">
+    <div class="absolute inset-0 bg-black/30 backdrop-blur-sm"></div>
+    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 rounded-2xl p-6 text-center slide-up shadow-xl" style="background: #ffffff; border: 1px solid #e2e8f0;">
+     <div class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3" style="background: #fecaca;">
+      <i data-lucide="trash-2" style="width:24px;height:24px;color:#ef4444;"></i>
+     </div>
+     <h4 class="text-gray-900 font-bold mb-2">ยืนยันการลบ</h4>
+     <p class="text-sm mb-4" style="color:#64748b;">ต้องการลบกิจกรรมนี้หรือไม่?</p>
+     <div class="flex gap-3">
+      <button onclick="cancelDelete()" class="flex-1 py-2 rounded-xl text-sm font-semibold" style="background: #e5e7eb; color: #374151;">ยกเลิก</button> 
+      <button onclick="confirmDelete()" id="deletingBtn" class="flex-1 py-2 rounded-xl text-sm font-semibold text-white" style="background: #ef4444;">ลบ</button>
+     </div>
+    </div>
+   </div>
+   
+   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] hidden">
+    <div class="px-5 py-3 rounded-xl text-sm font-medium text-white shadow-xl" style="background: #1f2937; border: 1px solid #4b5563;">
+     <span id="toastMsg"></span>
+    </div>
+   </div>
+  </div>
+
+  <script>
+  // State
+  let allEvents = [];
+  let currentYear, currentMonth;
+  let deleteTarget = null;
+  let editTarget = null;
+
+  const deptColors = {
+    'บริหารงานบุคคล': '#3b82f6',
+    'บริหารงานทั่วไป': '#10b981',
+    'บริหารงานวิชาการ': '#f59e0b',
+    'บริหารงานงบประมาณ': '#ef4444',
+    'สำนักงานผู้อำนวยการ': '#8b5cf6'
+  };
+
+  const thaiMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const thaiDays = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+
+  // ตั้งค่าธีมด้วยตัวเอง ไม่ต้องพึ่ง SDK
+  const config = {
+    font_family: 'Noto Sans Thai',
+    font_size: 14,
+    school_name: 'โรงเรียนวิเชียรชม',
+    calendar_title: 'ปฏิทินกิจกรรม และภารกิจงาน'
+  };
+
+  // Apply configs
+  document.getElementById('headerTitle').textContent = config.calendar_title;
+  document.getElementById('headerSchool').textContent = config.school_name;
+  document.body.style.fontFamily = `${config.font_family}, sans-serif`;
+  document.body.style.fontSize = `${config.font_size}px`;
+
+  // ----------------------------------------------------------------------
+  // URL ถูกประกาศไว้ตรงนี้เพียงที่เดียวจบเลยครับ
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbwX8-UIkueaZz1dm-9jnuYah5S6014i5zCvS235yG6hkJbKGeFKqRvRGq6htJ6miPU6WQ/exec"; 
+  // ----------------------------------------------------------------------
+
+  window.dataSdk = {
+    handler: null,
+    init: async function(handler) {
+      this.handler = handler;
+      await this.fetchAndRender();
+      return { isOk: true };
+    },
+    fetchAndRender: async function() {
+      try {
+        const res = await fetch(GAS_URL, { redirect: "follow" });
+        if (!res.ok) throw new Error("Network response not ok");
+        const data = await res.json();
+        
+        if (Array.isArray(data)) {
+            const formattedData = data.map(item => ({...item, __backendId: item.id}));
+            this.handler.onDataChanged(formattedData);
+        } else {
+            this.handler.onDataChanged([]);
+        }
+      } catch (e) {
+        console.error("Fetch error:", e);
+        if(this.handler) this.handler.onDataChanged([]); // วาดตารางเปล่าถ้าดึงข้อมูลไม่ได้
+        showToast("⚠️ ไม่สามารถโหลดข้อมูลได้ โปรดตรวจสอบสิทธิ์ Google Sheets", true);
+      }
+    },
+    create: async function(data) {
+      return this.sendPost('create', data);
+    },
+    update: async function(data) {
+      data.id = data.__backendId;
+      return this.sendPost('update', data);
+    },
+    delete: async function(data) {
+      return this.sendPost('delete', { id: data.__backendId });
+    },
+    sendPost: async function(action, data) {
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action, data }),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow'
+        });
+        const result = await res.json();
+        if (result.isOk) {
+          await this.fetchAndRender();
+        }
+        return result;
+      } catch (e) {
+        console.error("Post error", e);
+        return { isOk: false };
+      }
+    }
+  };
+
+  const dataHandler = {
+    onDataChanged(data) {
+      allEvents = data;
+      updateStats();
+      renderCalendar(); 
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const r = await window.dataSdk.init(dataHandler);
+    if (!r.isOk) console.error('Data SDK init failed');
+    lucide.createIcons();
+  });
+
+  const now = new Date();
+  currentYear = now.getFullYear();
+  currentMonth = now.getMonth();
+
+  function updateHeaderInfo() {
+    const now = new Date();
+    const monthDisplay = `${thaiMonths[now.getMonth()]} ${now.getFullYear() + 543}`;
+    const timeDisplay = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('currentMonth').textContent = monthDisplay;
+    document.getElementById('currentTime').textContent = timeDisplay;
+  }
+
+  updateHeaderInfo();
+  setInterval(updateHeaderInfo, 60000);
+
+  function updateStats() {
+    const depts = ['บริหารงานบุคคล','บริหารงานทั่วไป','บริหารงานวิชาการ','บริหารงานงบประมาณ','สำนักงานผู้อำนวยการ'];
+    depts.forEach((d, i) => {
+      document.getElementById(`stat-${i}`).textContent = allEvents.filter(e => e.department === d).length;
+    });
+  }
+
+  function changeMonth(dir) {
+    currentMonth += dir;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    renderCalendar();
+  }
+
+  function goToToday() {
+    currentYear = now.getFullYear();
+    currentMonth = now.getMonth();
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    document.getElementById('monthLabel').textContent = `${thaiMonths[currentMonth]} ${currentYear + 543}`;
+
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+    for (let i = 0; i < firstDay; i++) {
+      grid.innerHTML += `<div class="min-h-[60px] sm:min-h-[80px]" style="background: #f9fafb;"></div>`;
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const dayEvents = allEvents.filter(e => e.date === dateStr);
+      const isToday = dateStr === todayStr;
+      const isSun = (firstDay + d - 1) % 7 === 0;
+      const isSat = (firstDay + d - 1) % 7 === 6;
+
+      let dots = '';
+      const shown = dayEvents.slice(0, 3);
+      shown.forEach(ev => {
+        const c = deptColors[ev.department] || '#94a3b8';
+        dots += `<div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full flex-shrink-0" style="background:${c};"></div>`;
+      });
+      if (dayEvents.length > 3) {
+        dots += `<span class="text-[9px]" style="color:#94a3b8;">+${dayEvents.length - 3}</span>`;
+      }
+
+      let eventPreview = '';
+      if (dayEvents.length > 0) {
+        eventPreview = `<div class="hidden sm:block text-[10px] leading-tight mt-1 truncate max-w-full px-0.5" style="color:${deptColors[dayEvents[0].department] || '#94a3b8'};">${dayEvents[0].title.substring(0,15)}${dayEvents[0].title.length > 15 ? '...' : ''}</div>`;
+      }
+
+      const cell = document.createElement('div');
+      cell.className = 'calendar-day min-h-[60px] sm:min-h-[80px] p-1 sm:p-2 cursor-pointer relative';
+      cell.style.cssText = `border-top: 1px solid #e2e8f0; ${isToday ? 'background: rgba(59,130,246,0.06);' : 'background: transparent;'}`;
+      cell.onclick = () => openDayModal(dateStr, d);
+      cell.innerHTML = `
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs sm:text-sm font-semibold ${isToday ? '' : ''}" style="color: ${isToday ? '#3b82f6' : isSun ? '#f87171' : isSat ? '#60a5fa' : '#1f2937'};">
+            ${isToday ? `<span class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-white text-xs" style="background:#3b82f6;">${d}</span>` : d}
+          </span>
+          ${dayEvents.length > 0 ? `<span class="text-[9px] sm:text-[10px] font-bold px-1 rounded" style="background:rgba(59,130,246,0.15);color:#3b82f6;">${dayEvents.length}</span>` : ''}
+        </div>
+        <div class="flex gap-0.5 flex-wrap">${dots}</div>
+        ${eventPreview}
+      `;
+      grid.appendChild(cell);
+    }
+
+    lucide.createIcons();
+  }
+
+  function openDayModal(dateStr, day) {
+    const dayEvents = allEvents.filter(e => e.date === dateStr).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    const dateObj = new Date(dateStr);
+    const dayName = thaiDays[dateObj.getDay()];
+
+    document.getElementById('dayModalTitle').textContent = `${day} ${thaiMonths[currentMonth]} ${currentYear + 543} (${dayName})`;
+
+    const content = document.getElementById('dayModalContent');
+    if (dayEvents.length === 0) {
+      content.innerHTML = `<div class="text-center py-8"><div class="text-3xl mb-2">📅</div><p class="text-sm" style="color:#94a3b8;">ไม่มีกิจกรรมในวันนี้</p></div>`;
+    } else {
+      content.innerHTML = dayEvents.map(ev => {
+        const c = deptColors[ev.department] || '#94a3b8';
+        return `
+          <div class="rounded-xl p-3 sm:p-4 fade-in shadow-sm" style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid ${c};">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full" style="background:${c}20;color:${c};">${ev.department}</span>
+                  <span class="text-xs font-medium" style="color:#1f2937; background: #f1f5f9; padding: 2px 6px; border-radius: 4px;">${ev.time || ''} น.</span>
+                </div>
+                <h4 class="text-sm font-bold text-gray-900 leading-snug mt-1.5">${escapeHtml(ev.title)}</h4>
+              </div>
+              <div class="flex gap-1 flex-shrink-0">
+                <button onclick="editEvent('${ev.__backendId}')" class="p-1.5 rounded-lg hover:bg-gray-100 transition-colors" title="แก้ไข">
+                  <i data-lucide="edit" style="width:14px;height:14px;color:#64748b;"></i>
+                </button>
+                <button onclick="requestDelete('${ev.__backendId}')" class="p-1.5 rounded-lg hover:bg-red-50 transition-colors" title="ลบ">
+                  <i data-lucide="trash-2" style="width:14px;height:14px;color:#ef4444;"></i>
+                </button>
+              </div>
+            </div>
+            <div class="space-y-1 text-xs" style="color:#64748b;">
+              <div class="flex items-center gap-1.5"><i data-lucide="map-pin" style="width:12px;height:12px;"></i>${escapeHtml(ev.location)}</div>
+              <div class="flex items-center gap-1.5"><i data-lucide="user" style="width:12px;height:12px;"></i>${escapeHtml(ev.responsible)}</div>
+              ${ev.document_link ? `<div class="flex items-center gap-1.5"><i data-lucide="file-text" style="width:12px;height:12px;"></i><a href="${escapeHtml(ev.document_link)}" target="_blank" rel="noopener noreferrer" class="underline" style="color:#3b82f6;">เปิดเอกสาร</a></div>` : ''}
+              ${ev.notes ? `<div class="flex items-start gap-1.5 mt-1"><i data-lucide="message-circle" style="width:12px;height:12px;margin-top:2px;"></i><span>${escapeHtml(ev.notes)}</span></div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('dayModal').classList.remove('hidden');
+    setTimeout(() => lucide.createIcons(), 10);
+  }
+
+  function closeDayModal() {
+    document.getElementById('dayModal').classList.add('hidden');
+  }
+
+  function openForm() {
+    editTarget = null;
+    document.getElementById('editId').value = '';
+    document.getElementById('formTitle').textContent = 'เพิ่มกิจกรรมใหม่';
+    document.getElementById('submitText').textContent = 'บันทึก';
+    document.getElementById('eventForm').reset();
+    document.getElementById('formMsg').classList.add('hidden');
+    document.getElementById('formModal').classList.remove('hidden');
+  }
+
+  function closeForm() {
+    document.getElementById('formModal').classList.add('hidden');
+    editTarget = null;
+  }
+
+  function editEvent(backendId) {
+    const ev = allEvents.find(e => e.__backendId === backendId);
+    if (!ev) return;
+    editTarget = ev;
+    closeDayModal();
+    setTimeout(() => {
+      document.getElementById('formTitle').textContent = 'แก้ไขกิจกรรม';
+      document.getElementById('submitText').textContent = 'อัปเดต';
+      document.getElementById('eventDate').value = ev.date || '';
+      document.getElementById('eventTime').value = ev.time || '';
+      document.getElementById('eventTitle').value = ev.title || '';
+      document.getElementById('eventLocation').value = ev.location || '';
+      document.getElementById('eventDept').value = ev.department || '';
+      document.getElementById('eventPerson').value = ev.responsible || '';
+      document.getElementById('eventDoc').value = ev.document_link || '';
+      document.getElementById('eventNotes').value = ev.notes || '';
+      document.getElementById('formMsg').classList.add('hidden');
+      document.getElementById('formModal').classList.remove('hidden');
+    }, 200);
+  }
+
+  document.getElementById('eventForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn = document.getElementById('submitBtn');
+    const txtEl = document.getElementById('submitText');
+    btn.disabled = true;
+    txtEl.textContent = 'กำลังบันทึก...';
+
+    const data = {
+      date: document.getElementById('eventDate').value,
+      time: document.getElementById('eventTime').value,
+      title: document.getElementById('eventTitle').value.trim(),
+      location: document.getElementById('eventLocation').value.trim(),
+      department: document.getElementById('eventDept').value,
+      responsible: document.getElementById('eventPerson').value.trim(),
+      document_link: document.getElementById('eventDoc').value.trim(),
+      notes: document.getElementById('eventNotes').value.trim()
+    };
+
+    let result;
+    if (editTarget) {
+      const updated = { ...editTarget, ...data };
+      result = await window.dataSdk.update(updated);
+    } else {
+      if (allEvents.length >= 999) {
+        showFormMsg('ข้อมูลเต็มแล้ว (999 รายการ) กรุณาลบบางรายการก่อน', true);
+        btn.disabled = false;
+        txtEl.textContent = editTarget ? 'อัปเดต' : 'บันทึก';
+        return;
+      }
+      result = await window.dataSdk.create(data);
+    }
+
+    btn.disabled = false;
+    txtEl.textContent = editTarget ? 'อัปเดต' : 'บันทึก';
+
+    if (result.isOk) {
+      showToast(editTarget ? 'อัปเดตสำเร็จ ✅' : 'บันทึกสำเร็จ ✅');
+      closeForm();
+      editTarget = null;
+    } else {
+      showFormMsg('เกิดข้อผิดพลาดในการส่งข้อมูล (ตรวจสอบการตั้งค่า "ทุกคน" ใน Google Script)', true);
+    }
+  });
+
+  function showFormMsg(msg, isError) {
+    const el = document.getElementById('formMsg');
+    el.textContent = msg;
+    el.style.background = isError ? 'rgba(239,68,68,0.15)' : 'rgba(16,185,129,0.15)';
+    el.style.color = isError ? '#f87171' : '#34d399';
+    el.classList.remove('hidden');
+  }
+
+  function requestDelete(backendId) {
+    deleteTarget = allEvents.find(e => e.__backendId === backendId);
+    if (deleteTarget) {
+      document.getElementById('deleteConfirm').classList.remove('hidden');
+      lucide.createIcons();
+    }
+  }
+
+  function cancelDelete() {
+    deleteTarget = null;
+    document.getElementById('deleteConfirm').classList.add('hidden');
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    const btn = document.getElementById('deletingBtn');
+    btn.textContent = 'กำลังลบ...';
+    btn.disabled = true;
+
+    const result = await window.dataSdk.delete(deleteTarget);
+    btn.textContent = 'ลบ';
+    btn.disabled = false;
+    document.getElementById('deleteConfirm').classList.add('hidden');
+
+    if (result.isOk) {
+      showToast('ลบสำเร็จ 🗑️');
+      closeDayModal();
+    } else {
+      showToast('เกิดข้อผิดพลาดในการลบ');
+    }
+    deleteTarget = null;
+  }
+
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    toastMsg.textContent = msg;
+    
+    if(isError) {
+      t.firstElementChild.style.background = '#ef4444';
+      t.firstElementChild.style.border = '1px solid #b91c1c';
+    } else {
+      t.firstElementChild.style.background = '#1f2937';
+      t.firstElementChild.style.border = '1px solid #4b5563';
+    }
+
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 3500);
+  }
+
+  function escapeHtml(s) {
+    if (!s) return '';
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+  </script>
+ </body>
+</html>
